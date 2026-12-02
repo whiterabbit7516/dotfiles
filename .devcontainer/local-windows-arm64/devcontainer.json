@@ -15,6 +15,7 @@
   "features": {},
   "postCreateCommand": "/usr/bin/pwsh -nop -nol -f /devcontainer/scripts/postCreate.ps1",
   "postAttachCommand": "/usr/bin/pwsh -nop -nol -f /devcontainer/scripts/postAttach.ps1",
+  "postStartCommand": "/usr/bin/pwsh -nop -nol -f /devcontainer/scripts/postStart.ps1",
   "containerEnv": {
     "DOCKER_HOST": "unix:///var/run/docker-host.sock"
   },
