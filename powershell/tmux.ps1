@@ -404,3 +404,53 @@ function Copy-Location {
   Invoke-Native tmux -- display-message -d 2000 "#[nobold]path copied: #[bold]$($location.Replace('#', '##').Replace('%', '%%'))#[default]"; # display-message expands #-formats and runs strftime
 }
 Set-Alias -Name cl -Value 'Copy-Location';
+#########################################
+# Fix-TmuxResurrect
+#########################################
+function Fix-TmuxResurrect {
+  # same lookup as tmux-resurrect's helpers.sh: @resurrect-dir, else ~/.tmux/resurrect if it exists, else the XDG data dir
+  $dir = $null;
+  if (Get-Command tmux -ErrorAction SilentlyContinue) {
+    try {
+      $dir = Invoke-Native tmux -- show-option -gqv '@resurrect-dir' 2>$null;
+    }
+    catch {
+      $dir = $null;
+    }
+  }
+  if ([string]::IsNullOrWhiteSpace($dir)) {
+    $data_home = if ([string]::IsNullOrWhiteSpace($ENV:XDG_DATA_HOME)) { "$HOME/.local/share" } else { $ENV:XDG_DATA_HOME };
+    $dir = if (Test-Path -LiteralPath "$HOME/.tmux/resurrect" -PathType Container) { "$HOME/.tmux/resurrect" } else { "$data_home/tmux/resurrect" };
+  }
+  $dir = $dir.Replace('$HOME', $HOME).Replace('$HOSTNAME', [System.Net.Dns]::GetHostName()).Replace('~', $HOME);
+  $last = Join-Path $dir 'last';
+  $link = Get-Item -LiteralPath $last -Force -ErrorAction SilentlyContinue;
+  if ($null -eq $link -or [string]::IsNullOrWhiteSpace($link.Target)) {
+    Write-Warning "no tmux-resurrect 'last' symlink in $dir";
+    return;
+  }
+
+  $target = if ([System.IO.Path]::IsPathRooted($link.Target)) { $link.Target } else { Join-Path $dir $link.Target };
+  $current = Get-Item -LiteralPath $target -ErrorAction SilentlyContinue;
+  if (($null -ne $current) -and ($current.Length -gt 0)) {
+    Write-Host "last tmux-resurrect save is fine: $($current.Name)";
+    return;
+  }
+
+  # the timestamp in the name sorts chronologically, unlike mtime which a copy or touch can change
+  $saves = @(Get-ChildItem -LiteralPath $dir -Filter 'tmux_resurrect_*.txt' -File | Sort-Object Name -Descending);
+  $good = $saves | Where-Object { $_.Length -gt 0 } | Select-Object -First 1;
+  if ($null -eq $good) {
+    Write-Warning "last tmux-resurrect save $($link.Target) is empty or missing, and there is no non-empty save to fall back to";
+    return;
+  }
+  # relative target, as tmux-resurrect writes it
+  Invoke-Native ln -- -sfn $good.Name $last;
+  Write-Host "last tmux-resurrect save $($link.Target) is empty or missing; repointed last to $($good.Name)";
+
+  $empty = @($saves | Where-Object { $_.Length -eq 0 });
+  foreach ($file in $empty) {
+    Remove-Item -LiteralPath $file.FullName;
+    Write-Host "deleted empty save $($file.Name)";
+  }
+}
