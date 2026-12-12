@@ -5,12 +5,6 @@
 #########################################
 # aliases
 #########################################
-if ($(get-command code -ErrorAction SilentlyContinue) -ne $null) {
-  Set-Alias -Name vscode -Value 'code'
-}
-elseif ($(get-command code-insiders -ErrorAction SilentlyContinue) -ne $null) {
-  Set-Alias -Name vscode -Value 'code-insiders'
-}
 function New-Directory { New-Item -Path $args[0] -ItemType Directory };
 Set-Alias -Name nd -Value New-Directory;
 function Get-Random4 { Get-Random -Minimum 1000 -Maximum 10000 };
@@ -18,28 +12,7 @@ Set-Alias -Name gr -Value Get-Random4;
 #########################################
 # environment variables
 #########################################
-# $ENV:PYTHONSTARTUP="/home/.../.pythonrc.py"
-# read from home .env
-if (Test-Path ~/.env) {
-  Read-EnvFile /root/.env;
-}
-# read from cwd .env
-if (Test-Path .env) {
-  Read-EnvFile .env;
-}
-#########################################
-# paths
-#########################################
-$ENV:PATH = "$($ENV:PATH):/root/.avm/bin/";
-$ENV:PATH = "$($ENV:PATH):/root/.bb/";
-$ENV:PATH = "$($ENV:PATH):/root/.cargo/bin/";
-$ENV:PATH = "$($ENV:PATH):/root/.cmux/bin/";
-$ENV:PATH = "$($ENV:PATH):/root/.foundry/bin/";
-$ENV:PATH = "$($ENV:PATH):/root/.krew/bin/";
-$ENV:PATH = "$($ENV:PATH):/root/.local/bin/";
-$ENV:PATH = "$($ENV:PATH):/root/.local/share/solana/install/active_release/bin/";
-$ENV:PATH = "$($ENV:PATH):/root/.nargo/bin/";
-$ENV:PATH = "$($ENV:PATH):/usr/local/go/bin/";
+. "$PSScriptRoot/env.ps1"
 #########################################
 # argument completers
 #########################################
@@ -79,6 +52,10 @@ function Reload-PSProfile {
 # dotenv
 #########################################
 Import-Module pwsh-dotenv -ErrorAction SilentlyContinue;
+#########################################
+# vscode
+#########################################
+. "$PSScriptRoot/vscode.ps1"
 #########################################
 # colors
 #########################################
