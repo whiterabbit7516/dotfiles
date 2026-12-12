@@ -2122,17 +2122,35 @@ command groups
   },
   {
     "key": "ctrl+s ctrl+l",
-    "command": "git.stageSelectedRanges",
+    "command": "runCommands",
+     "args": {
+       "commands": [
+         "git.stageSelectedRanges",
+         "cancelSelection"
+      ]
+    },
     "when": "!inQuickOpen"
   },
   {
     "key": "ctrl+r ctrl+l",
-    "command": "git.revertSelectedRanges",
+    "command": "runCommands",
+     "args": {
+       "commands": [
+         "git.revertSelectedRanges",
+         "cancelSelection"
+      ]
+    },
     "when": "!inQuickOpen"
   },
   {
     "key": "ctrl+u ctrl+l",
-    "command": "git.unstageSelectedRanges",
+    "command": "runCommands",
+     "args": {
+       "commands": [
+         "git.unstageSelectedRanges",
+         "cancelSelection"
+      ]
+    },
     "when": "!inQuickOpen"
   },
   ///////////////////////////////////////////////////////////////
