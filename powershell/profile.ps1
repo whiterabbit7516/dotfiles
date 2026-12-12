@@ -74,11 +74,7 @@ function Reload-PSProfile {
 #########################################
 # fzf
 #########################################
-Import-Module PSFzf -ArgumentList 'Ctrl+t', 'Ctrl+r' -ErrorAction SilentlyContinue;
-# Set-PSReadLineKeyHandler -Key Tab -ScriptBlock { Invoke-FzfTabCompletion }
-Set-Alias -Name fe -Value 'Invoke-FuzzyEdit';
-Set-Alias -Name fd -Value 'Invoke-FuzzySetLocation';
-Set-Alias -Name fh -Value 'Invoke-FuzzyHistory';
+. "$PSScriptRoot/fzf.ps1"
 #########################################
 # dotenv
 #########################################
