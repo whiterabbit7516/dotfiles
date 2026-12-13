@@ -3,11 +3,14 @@
 # powershell
 ##########################################
 New-Item -type dir ~/.config/powershell -force | Out-Null
+ln -fsv $PSScriptRoot/powershell/env.ps1 ~/.config/powershell/env.ps1
+ln -fsv $PSScriptRoot/powershell/fzf.ps1 ~/.config/powershell/fzf.ps1
 ln -fsv $PSScriptRoot/powershell/profile.ps1 ~/.config/powershell/profile.ps1
 ln -fsv $PSScriptRoot/powershell/prompt.ps1 ~/.config/powershell/prompt.ps1
 ln -fsv $PSScriptRoot/powershell/psreadline.ps1 ~/.config/powershell/psreadline.ps1
 ln -fsv $PSScriptRoot/powershell/shared.ps1 ~/.config/powershell/shared.ps1
 ln -fsv $PSScriptRoot/powershell/tmux.ps1 ~/.config/powershell/tmux.ps1
+ln -fsv $PSScriptRoot/powershell/vscode.ps1 ~/.config/powershell/vscode.ps1
 ##########################################
 # vim
 ##########################################
